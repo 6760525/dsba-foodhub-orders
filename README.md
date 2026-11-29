@@ -45,15 +45,23 @@ The course dataset `foodhub_order.csv` is not distributed in this repository. To
    pip install -r requirements.txt
    ```
 
-3. Provide `foodhub_order.csv` in the repository root (ignored by `.gitignore`; do not commit it):
-   - **Option A (exact reproduction):** place your own copy of the course `foodhub_order.csv` in the repository root.
+3. Choose the input CSV (all `*.csv` files are ignored by `.gitignore`; do not commit them). By default the notebook reads `foodhub_order.csv` from the repository root, or any path set via `FOODHUB_DATA_PATH`:
+   - **Option A (exact reproduction):** place your own copy of the course `foodhub_order.csv` in the repository root, or point `FOODHUB_DATA_PATH` to its location without copying it:
+
+     ```bash
+     # Windows PowerShell: $env:FOODHUB_DATA_PATH = "/path/to/foodhub_order.csv"
+     # macOS/Linux: export FOODHUB_DATA_PATH="/path/to/foodhub_order.csv"
+     ```
+
    - **Option B (code smoke run without course data):** generate a synthetic 1,600-row CSV with matching 9-column schema:
 
      ```bash
-     python scripts/generate_sample_data.py
+     python scripts/generate_sample_data.py --output foodhub_sample.csv
+     # Windows PowerShell: $env:FOODHUB_DATA_PATH = "foodhub_sample.csv"
+     # macOS/Linux: export FOODHUB_DATA_PATH="foodhub_sample.csv"
      ```
 
-     The script refuses to overwrite an existing `foodhub_order.csv` unless `--force` is passed. Synthetic runs verify that all cells and plots execute end-to-end, while the numbers and SVG charts reported in this README come from the original 2022 course dataset and will differ from synthetic output.
+     Without `--output`, the script writes `foodhub_order.csv` and refuses to overwrite an existing file unless `--force` is passed. Synthetic runs verify that all cells and plots execute end-to-end, while the numbers and SVG charts reported in this README come from the original 2022 course dataset and will differ from synthetic output.
 
 4. Execute `FoodHub.ipynb` in a clean Jupyter kernel without modifying the tracked notebook or leaving executed outputs in the repository:
 
@@ -77,6 +85,7 @@ Tested on **November 29, 2026** (Windows 11, CPython 3.12.16, pinned versions in
   - Code cell 31 (`df.groupby('day_of_the_week')["delivery_time"].mean()`): `Weekday 28.340037`, `Weekend 22.470022`.
 - **Clean local clone check (`nbconvert --execute` on original CSV):** exit code `0`, `31/31` non-empty code cells, `0` errors, identical verified outputs.
 - **Synthetic sample smoke run (`scripts/generate_sample_data.py`, 1,600 synthetic rows, `seed=2026`, strict mode):** `31/31` non-empty code cells executed with exit code `0` and `0` errors (13.3 s).
+- **`FOODHUB_DATA_PATH` override check (strict mode from an empty working directory pointing to local original CSV):** `31/31` non-empty code cells executed with exit code `0` and `0` errors (7.5 s), matching all verified figures above.
 - **Not checked:** Visual appearance and layout of the matplotlib/seaborn plots rendered inside the executed notebook were not visually inspected; only execution without errors and numerical summary outputs were verified.
 
 ## Limitations
