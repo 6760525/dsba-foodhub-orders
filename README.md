@@ -2,7 +2,7 @@
 
 Exploratory analysis of 1,898 New York food-delivery orders examining cuisine demand, preparation and delivery stage durations, order costs, and rating coverage.
 
-**Status:** reproducible demonstration (requires the course CSV locally) ·
+**Status:** reproducible demonstration (includes a synthetic sample generator; original course CSV omitted) ·
 **Origin:** Post Graduate Program in Data Science and Business Analytics (UT Austin McCombs / Great Learning), November 2022 ·
 **Case study:** https://portfolio.tyurin.me/dsba/foodhub.html
 
@@ -29,7 +29,7 @@ Key findings from the notebook:
 
 - **Original November 2022 work (`original` tag):** I wrote all analysis code, visualizations, written observations, conclusions, and recommendations in `FoodHub.ipynb`.
 - **From the course:** The business context, dataset (`foodhub_order.csv`), notebook structure, and order of the 17 questions came from the UT Austin McCombs / Great Learning PGP-DSBA course. The course brief, data dictionary, grading point tags, full course question texts, and cohort group/batch identifiers were removed from this repository; short topic headings replace the original questions.
-- **November 2026 clean-up (commits after `original`):** Isolated minimal runtime-compatibility fixes for `matplotlib==3.10.8` and `pandas==2.2.3`, replacement of two Cyrillic capital Es (`U+0421`) homoglyphs in chart labels with Latin `C`, removal of a commented-out Colab export cell, pinned `requirements.txt`, documentation, and summary SVG charts. Analysis logic and original observations were not changed.
+- **November 2026 clean-up (commits after `original`):** Isolated minimal runtime-compatibility fixes for `matplotlib==3.10.8` and `pandas==2.2.3`, replacement of two Cyrillic capital Es (`U+0421`) homoglyphs in chart labels with Latin `C`, removal of a commented-out Colab export cell, pinned `requirements.txt`, an optional synthetic sample CSV generator (`scripts/generate_sample_data.py`), documentation, and summary SVG charts. Analysis logic and original observations were not changed.
 
 ## Run it
 
@@ -45,7 +45,16 @@ The course dataset `foodhub_order.csv` is not distributed in this repository. To
    pip install -r requirements.txt
    ```
 
-3. Place your local copy of `foodhub_order.csv` in the repository root (it is ignored by `.gitignore`; do not commit it).
+3. Provide `foodhub_order.csv` in the repository root (ignored by `.gitignore`; do not commit it):
+   - **Option A (exact reproduction):** place your own copy of the course `foodhub_order.csv` in the repository root.
+   - **Option B (code smoke run without course data):** generate a synthetic 1,600-row CSV with matching 9-column schema:
+
+     ```bash
+     python scripts/generate_sample_data.py
+     ```
+
+     The script refuses to overwrite an existing `foodhub_order.csv` unless `--force` is passed. Synthetic runs verify that all cells and plots execute end-to-end, while the numbers and SVG charts reported in this README come from the original 2022 course dataset and will differ from synthetic output.
+
 4. Execute `FoodHub.ipynb` in a clean Jupyter kernel without modifying the tracked notebook or leaving executed outputs in the repository:
 
    ```bash
@@ -61,11 +70,13 @@ Tested on **November 29, 2026** (Windows 11, CPython 3.12.16, pinned versions in
 - **Original code reproduction (before 2026 fixes):** 32 non-empty code cells executed in a fresh Jupyter kernel (`--allow-errors`); 3 raised errors:
   - Code cell 13 and code cell 14: `TypeError: Axes.annotate() missing 1 required positional argument: 'text'` (`matplotlib==3.10.8`).
   - Code cell 31: `TypeError: category dtype does not support aggregation 'mean'` (`pandas==2.2.3`).
-- **Fixed notebook (strict mode, no `--allow-errors`):** `31/31` non-empty code cells executed with exit code `0` and `0` errors (10.2 s).
-- **Verified outputs from the strict run:**
+- **Fixed notebook on original CSV (strict mode, no `--allow-errors`):** `31/31` non-empty code cells executed with exit code `0` and `0` errors (10.2 s).
+- **Verified outputs from the strict run on original CSV:**
   - Code cell 6 (`df.shape`): `There are 1898 rows and 9 columns present in the data.`
   - Code cell 11 (`df.groupby('rating').count()['order_id']`) and code cell 12 (`df['frating'].isnull().sum()`): `Not given 736` / `np.int64(736)`.
   - Code cell 31 (`df.groupby('day_of_the_week')["delivery_time"].mean()`): `Weekday 28.340037`, `Weekend 22.470022`.
+- **Clean local clone check (`nbconvert --execute` on original CSV):** exit code `0`, `31/31` non-empty code cells, `0` errors, identical verified outputs.
+- **Synthetic sample smoke run (`scripts/generate_sample_data.py`, 1,600 synthetic rows, `seed=2026`, strict mode):** `31/31` non-empty code cells executed with exit code `0` and `0` errors (13.3 s).
 - **Not checked:** Visual appearance and layout of the matplotlib/seaborn plots rendered inside the executed notebook were not visually inspected; only execution without errors and numerical summary outputs were verified.
 
 ## Limitations
