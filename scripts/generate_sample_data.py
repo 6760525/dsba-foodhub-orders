@@ -1,7 +1,7 @@
-"""Generate a synthetic foodhub_order.csv for running FoodHub.ipynb without course data.
+"""Generate a synthetic foodhub_sample.csv for running FoodHub.ipynb without course data.
 
 Usage:
-    python scripts/generate_sample_data.py [--output foodhub_order.csv] [--rows 1600] [--seed 2026] [--force]
+    python scripts/generate_sample_data.py [--output foodhub_sample.csv] [--rows 1600] [--seed 2026] [--force]
 
 All restaurant names, customer IDs, order IDs, and measurements are synthetic.
 They match the 9-column schema expected by FoodHub.ipynb so every cell executes
@@ -142,10 +142,26 @@ def build_rows(n_rows, seed):
     return rows
 
 
+def generate_csv(output='foodhub_sample.csv', rows=1600, seed=2026, force=False):
+    out_path = Path(output)
+    if out_path.exists() and not force:
+        raise FileExistsError(
+            f'Refusing to overwrite existing {out_path}. Pass force=True / --force to replace it.'
+        )
+
+    data = build_rows(rows, seed)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    with out_path.open('w', encoding='utf-8', newline='') as f:
+        writer = csv.DictWriter(f, fieldnames=FIELDNAMES, lineterminator='\n')
+        writer.writeheader()
+        writer.writerows(data)
+    return out_path, len(data)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument('--output', default='foodhub_order.csv',
-                    help='Output CSV path (default: foodhub_order.csv)')
+    ap.add_argument('--output', default='foodhub_sample.csv',
+                    help='Output CSV path (default: foodhub_sample.csv)')
     ap.add_argument('--rows', type=int, default=1600,
                     help='Number of synthetic orders to generate (default: 1600)')
     ap.add_argument('--seed', type=int, default=2026,
@@ -154,20 +170,12 @@ def main():
                     help='Overwrite output file if it already exists')
     args = ap.parse_args()
 
-    out_path = Path(args.output)
-    if out_path.exists() and not args.force:
-        raise SystemExit(
-            f'Refusing to overwrite existing {out_path}. Pass --force to replace it.'
-        )
+    try:
+        out_path, count = generate_csv(args.output, args.rows, args.seed, args.force)
+    except FileExistsError as exc:
+        raise SystemExit(str(exc))
 
-    rows = build_rows(args.rows, args.seed)
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    with out_path.open('w', encoding='utf-8', newline='') as f:
-        writer = csv.DictWriter(f, fieldnames=FIELDNAMES, lineterminator='\n')
-        writer.writeheader()
-        writer.writerows(rows)
-
-    print(f'Wrote {len(rows)} synthetic rows to {out_path} (seed={args.seed})')
+    print(f'Wrote {count} synthetic rows to {out_path} (seed={args.seed})')
 
 
 if __name__ == '__main__':
